@@ -1,0 +1,14 @@
+FROM pytorch/pytorch:2.3.1-cuda12.1-cudnn8-runtime
+
+WORKDIR /workspace
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/workspace
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY core ./core
+COPY worker ./worker
+COPY training ./training
+
+CMD ["celery", "-A", "worker.worker.celery_app", "worker", "--loglevel=INFO"]
